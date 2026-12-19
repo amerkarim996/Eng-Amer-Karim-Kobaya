@@ -187,6 +187,13 @@
     S.beginPath();S.ellipse(W*0.79,H*0.80,W*0.075,H*0.035,0,0,6.284);S.stroke();
     S.restore();
 
+    /* warm reflection of the glass on the polished table */
+    var refl=S.createRadialGradient(G.gx,H*0.70,W*0.01,G.gx,H*0.70,W*0.13);
+    refl.addColorStop(0,'rgba(240,180,90,.30)');
+    refl.addColorStop(1,'rgba(240,180,90,0)');
+    S.fillStyle=refl;
+    S.beginPath();S.ellipse(G.gx,H*0.70,W*0.13,H*0.045,0,0,6.284);S.fill();
+
     /* table front edge shadow */
     var edge=S.createLinearGradient(0,ty,0,ty+H*0.03);
     edge.addColorStop(0,'rgba(0,0,0,.45)');edge.addColorStop(1,'rgba(0,0,0,0)');
@@ -254,17 +261,21 @@
     S.fillStyle=shine;
     S.fillRect(gx-gw*0.5,glassTop,gw,gh);
 
-    /* steam */
-    steam.forEach(function(s){
-      s.p+=s.sp*0.006;
-      if(s.p>1)s.p=0;
-      var sy=glassTop - s.p*H*0.22;
-      var sx=gx + Math.sin(t*1.4+s.ph)*gw*0.34*(0.4+s.p);
-      var a=s.o*(1-s.p)*(0.6+0.4*Math.sin(t*2+s.ph));
+    /* steam: slow wisps rising off the tea */
+    steam.forEach(function(sp){
+      sp.p+=sp.sp*0.006;
+      if(sp.p>1)sp.p=0;
+      var y0=glassTop-2, y1=glassTop-H*0.24;
+      var yy=y0+(y1-y0)*sp.p;
+      var xx=gx+Math.sin(t*1.1+sp.ph)*gw*0.28*sp.p;
+      var a=Math.max(0,sp.o*(1-sp.p)*(0.55+0.45*Math.sin(t*1.8+sp.ph)));
       S.beginPath();
-      S.fillStyle='rgba(255,250,240,'+Math.max(0,a).toFixed(3)+')';
-      S.arc(sx,sy,Math.max(1.5,3.4*(1-s.p*0.5)),0,6.284);
-      S.fill();
+      S.strokeStyle='rgba(255,250,240,'+a.toFixed(3)+')';
+      S.lineWidth=Math.max(1.4,3.2*(1-sp.p*0.6));
+      S.lineCap='round';
+      S.moveTo(xx,yy);
+      S.bezierCurveTo(xx+Math.sin(t*1.4+sp.ph)*10, yy-H*0.06, xx-Math.sin(t*1.2+sp.ph)*12, yy-H*0.12, xx+Math.sin(t+sp.ph)*8, yy-H*0.17);
+      S.stroke();
     });
 
     /* spoon */
@@ -281,25 +292,34 @@
     S.strokeStyle='rgba(90,100,110,.6)';S.lineWidth=1;
     S.beginPath();S.ellipse(spx,spy,Math.max(3.2,gw*0.11),Math.max(2.2,gw*0.075),-0.5,0,6.284);S.stroke();
 
-    /* sugar bowl on the right */
-    var bx=W*0.80, by=H*0.68;
-    S.fillStyle='rgba(20,12,6,.35)';
-    S.beginPath();S.ellipse(bx,by+H*0.028,W*0.05,H*0.012,0,0,6.284);S.fill();
-    var bg=S.createLinearGradient(bx-W*0.05,0,bx+W*0.05,0);
-    bg.addColorStop(0,'#b9c3cc');bg.addColorStop(0.4,'#eef4f8');bg.addColorStop(1,'#8e98a2');
+    /* sugar bowl on the right: body, lid rim, spoon handle */
+    var bx=W*0.80, by=H*0.665, brx=W*0.048, bhh=H*0.075;
+    /* shadow */
+    S.fillStyle='rgba(18,10,4,.45)';
+    S.beginPath();S.ellipse(bx,by+H*0.030,brx*1.06,H*0.014,0,0,6.284);S.fill();
+    /* body */
+    var bg=S.createLinearGradient(bx-brx,0,bx+brx,0);
+    bg.addColorStop(0,'#8f99a3');bg.addColorStop(0.32,'#e9f0f5');bg.addColorStop(0.62,'#c6d0d9');bg.addColorStop(1,'#79838d');
     S.fillStyle=bg;
-    S.beginPath();S.ellipse(bx,by,W*0.05,H*0.02,0,0,6.284);S.fill();
     S.beginPath();
-    S.moveTo(bx-W*0.05,by);S.quadraticCurveTo(bx-W*0.045,by+H*0.03,bx,by+H*0.03);
-    S.quadraticCurveTo(bx+W*0.045,by+H*0.03,bx+W*0.05,by);
+    S.moveTo(bx-brx,by);
+    S.bezierCurveTo(bx-brx*0.98,by+bhh*0.9,bx-brx*0.62,by+bhh,bx,by+bhh);
+    S.bezierCurveTo(bx+brx*0.62,by+bhh,bx+brx*0.98,by+bhh*0.9,bx+brx,by);
     S.closePath();S.fill();
-    S.fillStyle='rgba(255,255,255,.9)';
-    S.beginPath();S.ellipse(bx,by,W*0.042,H*0.014,0,0,6.284);S.fill();
-    /* sugar cubes in the bowl */
-    for(var q=0;q<4;q++){
-      S.fillStyle='rgba(255,255,255,.95)';
-      S.fillRect(bx-W*0.02+q*W*0.011, by-H*0.004-((q%2)*3), 6, 5);
-    }
+    S.strokeStyle='rgba(70,80,90,.45)';S.lineWidth=1;S.stroke();
+    /* sugar inside seen from above */
+    S.fillStyle='rgba(255,255,255,.96)';
+    S.beginPath();S.ellipse(bx,by,brx*0.92,H*0.017,0,0,6.284);S.fill();
+    S.fillStyle='rgba(238,238,232,.9)';
+    S.beginPath();S.ellipse(bx-brx*0.18,by-H*0.004,brx*0.30,H*0.006,0,0,6.284);S.fill();
+    /* rim */
+    S.strokeStyle='rgba(246,250,253,.9)';S.lineWidth=2.4;
+    S.beginPath();S.ellipse(bx,by,brx,H*0.019,0,0,6.284);S.stroke();
+    /* little spoon resting in the bowl */
+    S.strokeStyle='#cfd8e0';S.lineWidth=3;S.lineCap='round';
+    S.beginPath();S.moveTo(bx+brx*0.15,by-H*0.006);S.lineTo(bx+brx*0.95,by-H*0.048);S.stroke();
+    S.fillStyle='#e7eef4';
+    S.beginPath();S.ellipse(bx+brx*0.10,by-H*0.002,brx*0.16,H*0.007,0.5,0,6.284);S.fill();
 
     /* dust motes in the lamp light */
     motes.forEach(function(m,k){
