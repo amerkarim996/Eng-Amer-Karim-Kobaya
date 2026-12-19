@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — كوباية | شاي على طرابيزة في نص الليل</title>
+<meta name="description" content="كوباية شاي على طرابيزة، تحرّك المعلقة والسكر بيدوب. مشروع تفاعلي من Amer Karim.">
+<style>
+  :root{--ink:#f5efe3;--dim:#bcb09c;--gold:#e7c47f;--line:#2a2f36}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#080a0d;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(8,10,13,.85);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.4px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:0}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+  nav button:hover{color:var(--ink);border-color:var(--line)}
+  nav button.on{background:var(--gold);color:#1b1608;font-weight:700}
+  main{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .35s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,3.4vw,26px);margin:26px 0 8px}
+  p.lead{color:var(--dim);margin:0 0 16px;max-width:64ch}
+  .muted{color:var(--dim);font-size:14px}
+  .stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid #2a3038;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  #scene{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+  #scene.stirring{cursor:grabbing}
+  .hud{position:absolute;inset-inline-start:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(6,8,11,.78);border:1px solid #333a43;padding:4px 10px;border-radius:999px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:#1d232a;border:1px solid #39424c;color:var(--ink);padding:9px 15px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+  button.act:hover{border-color:var(--gold);color:#fff}
+  button.act.primary{background:var(--gold);color:#1b1608;border-color:var(--gold);font-weight:700}
+  button.act:disabled{opacity:.45;cursor:not-allowed}
+  .list{list-style:none;padding:0;margin:12px 0 0}
+  .list li{border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:12px;align-items:baseline}
+  .list .t{color:var(--dim);font-size:12px;min-width:64px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#101418}
+  .card h3{margin:0 0 6px;font-size:15px;color:var(--gold)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--dim);font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:#efe6d6;color:#191d22;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1;transform:none}
+  @media (max-width:560px){header.top{padding:10px 12px}nav button{padding:5px 9px;font-size:12px}main{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Eng Amer Karim<small>كوباية · شاي على طرابيزة في نص الليل</small></div>
+  <nav>
+    <button data-go="s-glass" class="on">الكوباية</button>
+    <button data-go="s-sugar">السكر</button>
+    <button data-go="s-log">السجل</button>
+    <button data-go="s-about">عن الموقع</button>
+  </nav>
+</header>
+<main>
+  <section id="s-glass" class="on">
+    <h1>كوباية</h1>
+    <p class="lead">كوباية شاي على طرابيزة خشب في نص الليل، ولمبة دافية. حطّ معلقة سكر، وحرّك المعلقة في الكوباية بإيدك لحد ما السكر يدوب. كل معلقة وكل لفة بتتسجل في السجل.</p>
+    <div class="stage">
+      <canvas id="scene" width="1040" height="470" aria-label="كوباية شاي على طرابيزة"></canvas>
+      <div class="hud">
+        <span id="hudSpoons">معالق في الكوباية: 0</span>
+        <span id="hudDissolved">داب: 0</span>
+        <span id="hudStirs">لفات: 0</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="act primary" id="btnSpoon">حطّ معلقة سكر</button>
+      <button class="act" id="btnStir">حرّك مرة</button>
+      <button class="act" id="btnDrink">اشرب الكوباية</button>
+      <button class="act" id="btnSound">شغّل الصوت</button>
+    </div>
+    <p class="muted" id="hint">اسحب المعلقة جوه الكوباية (بالماوس أو بإيدك) — أو دوس "حرّك مرة". كل ٣ لفات بتدوب معلقة.</p>
+  </section>
+  <section id="s-sugar">
+    <h1>السكر</h1>
+    <p class="lead">السكر مش حاجة واحدة. كل نوع بيدوب بشكل مختلف، وكل واحد ليه مزاج.</p>
+    <div class="cards">
+      <div class="card"><h3>سكر سن</h3><p>بيدوب ببطء وبيغطّي الكوباية بصوت خفيف. ده اللي بيتحط في الشاي بالليل.</p></div>
+      <div class="card"><h3>سكر ناعم</h3><p>بيدوب من أول لفة، وبيخلي الشاي غامق من غير ما تحس.</p></div>
+      <div class="card"><h3>من غير سكر</h3><p>مرّ شوية، بس بتشربه على مهل وبتفتكر حاجات أكتر.</p></div>
+    </div>
+    <h2>الطرابيزة</h2>
+    <p class="muted">الطرابيزة خشب قديم، وفيه بقعة دايرية من كوباية اتسابت عليها سنين. المعلقة صاج، والكوباية زجاج رفيع — عشان كده الشاي بيبان بلونه.</p>
+  </section>
+  <section id="s-log">
+    <h1>السجل</h1>
+    <p class="lead">كل معلقة وكل لفة بتتكتب هنا بالوقت. الأرقام اللي في السجل لازم تطابق اللي في الكوباية فعلاً.</p>
+    <p class="muted" id="logCount">سطور السجل: 0</p>
+    <ul class="list" id="logList"><li class="muted" id="logEmpty">لسه ما حطيتش سكر.</li></ul>
+    <div class="row"><button class="act" id="btnWipe">امسح السجل</button></div>
+  </section>
+  <section id="s-about">
+    <h1>عن الموقع</h1>
+    <p class="lead">الموقع ده HTML و CSS و JavaScript بس، من غير مكتبات ومن غير صور. الطرابيزة والكوباية والبخار والنور كله مرسوم على canvas.</p>
+    <p class="muted">عمل: Eng Amer Karim.</p>
+    <div class="cards">
+      <div class="card"><h3>ليه كوباية؟</h3><p>لأن أحلى كلام بيتقال على كوباية شاي، والكوباية اللي بتتحرك فيها المعلقة هي أبطأ حاجة في البيت.</p></div>
+      <div class="card"><h3>إزاي بيشتغل</h3><p>المعلقة بتتبع إيدك. كل لفة كاملة بتتحسب، وكل ٣ لفات بتدوب معلقة سكر، ولون الشاي بيغمق مع كل معلقة.</p></div>
+      <div class="card"><h3>الأرقام</h3><p>عدّاد المعالق وعدّاد اللفات والسجل بيقروا من نفس الحالة اللي بترسم الكوباية.</p></div>
+    </div>
+    <footer>Eng Amer Karim — كوباية. اتعمل بإيد، من غير صور ولا قوالب.</footer>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var spoons=0, dissolved=0, stirs=0, pathLen=0, soundOn=false, log=[];
+  var AC=null, master=null, hum=null;
+  var cv=$('scene'), S=cv.getContext('2d'), t=0, steam=[], motes=[];
+  var spoon={x:0.5,y:0.5,held:false,ax:0.5,ay:0.5};
+  var STIR_PX=320;
+
+  function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1600);}
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+  function addLog(txt){log.push({at:clock(),txt:txt});renderLog();}
+
+  /* ---------- geometry ---------- */
+  function geo(){
+    var W=cv._w,H=cv._h;
+    return {W:W,H:H,gx:W*0.5,gy:H*0.30,gw:W*0.17,gh:H*0.34};
+  }
+
+  function resize(){
+    var w=cv.clientWidth||1040;
+    var h=Math.max(320,Math.min(500,Math.round(w*0.44)));
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    S.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    steam=[];
+    for(var i=0;i<6;i++)steam.push({p:Math.random(),ph:Math.random()*6.28,sp:0.10+Math.random()*0.16,o:0.18+Math.random()*0.22});
+    motes=[];
+    for(var j=0;j<18;j++)motes.push({x:Math.random(),y:Math.random(),v:0.0004+Math.random()*0.0012,a:0.04+Math.random()*0.12});
+  }
+
+  function rr(x,y,w,h,r){S.beginPath();S.moveTo(x+r,y);S.arcTo(x+w,y,x+w,y+h,r);S.arcTo(x+w,y+h,x,y+h,r);S.arcTo(x,y+h,x,y,r);S.arcTo(x,y,x+w,y,r);S.closePath();}
+
+  /* ---------- drawing ---------- */
+  function draw(){
+    var G=geo(), W=G.W, H=G.H;
+    t+=0.016;
+
+    /* wall behind */
+    var wall=S.createLinearGradient(0,0,0,H*0.62);
+    wall.addColorStop(0,'#3a3a36');wall.addColorStop(1,'#2a2b28');
+    S.fillStyle=wall;S.fillRect(0,0,W,H*0.62);
+
+    /* warm lamp glow, top-left */
+    var lamp=S.createRadialGradient(W*0.16,H*0.02,8,W*0.16,H*0.02,H*1.15);
+    lamp.addColorStop(0,'rgba(255,226,170,.55)');
+    lamp.addColorStop(0.4,'rgba(255,214,150,.16)');
+    lamp.addColorStop(1,'rgba(255,214,150,0)');
+    S.fillStyle=lamp;S.fillRect(0,0,W,H);
+
+    /* table top */
+    var ty=H*0.56;
+    var tb=S.createLinearGradient(0,ty,0,H);
+    tb.addColorStop(0,'#8a5a33');tb.addColorStop(0.25,'#7a4d2b');tb.addColorStop(1,'#4e3018');
+    S.fillStyle=tb;S.fillRect(0,ty,W,H-ty);
+
+    /* wood grain */
+    S.save();
+    S.beginPath();S.rect(0,ty,W,H-ty);S.clip();
+    for(var g=0;g<26;g++){
+      var gy=ty+((g*37.3)%(H-ty));
+      S.strokeStyle='rgba(40,22,8,'+(0.05+((g%4)*0.02)).toFixed(2)+')';
+      S.lineWidth=1+((g%3)*0.6);
+      S.beginPath();
+      S.moveTo(0,gy);
+      for(var gx=0;gx<=W;gx+=W/8){ S.lineTo(gx, gy + Math.sin((gx/W)*6+g)*2.2); }
+      S.stroke();
+    }
+    /* the old cup stain ring */
+    S.strokeStyle='rgba(48,26,10,.35)';S.lineWidth=2.4;
+    S.beginPath();S.ellipse(W*0.79,H*0.80,W*0.075,H*0.035,0,0,6.284);S.stroke();
+    S.strokeStyle='rgba(48,26,10,.18)';S.lineWidth=6;
+    S.beginPath();S.ellipse(W*0.79,H*0.80,W*0.075,H*0.035,0,0,6.284);S.stroke();
+    S.restore();
+
+    /* table front edge shadow */
+    var edge=S.createLinearGradient(0,ty,0,ty+H*0.03);
+    edge.addColorStop(0,'rgba(0,0,0,.45)');edge.addColorStop(1,'rgba(0,0,0,0)');
+    S.fillStyle=edge;S.fillRect(0,ty,W,H*0.03);
+
+    /* saucer */
+    var scx=G.gx, scy=G.gy+G.gh+H*0.012;
+    S.fillStyle='rgba(20,12,6,.35)';
+    S.beginPath();S.ellipse(scx,scy+H*0.012,G.gw*0.92,H*0.026,0,0,6.284);S.fill();
+    var sg=S.createLinearGradient(scx-G.gw,0,scx+G.gw,0);
+    sg.addColorStop(0,'#cfc6b4');sg.addColorStop(0.45,'#f2ecdf');sg.addColorStop(1,'#b3a894');
+    S.fillStyle=sg;
+    S.beginPath();S.ellipse(scx,scy,G.gw*0.86,H*0.024,0,0,6.284);S.fill();
+    S.strokeStyle='rgba(120,108,88,.5)';S.lineWidth=1;
+    S.beginPath();S.ellipse(scx,scy,G.gw*0.86,H*0.024,0,0,6.284);S.stroke();
+
+    /* glass body */
+    var gx=G.gx, gy=G.gy, gw=G.gw, gh=G.gh;
+    var glassTop=gy, glassBot=gy+gh;
+    /* tea colour darkens as sugar dissolves */
+    var dk=Math.min(1, dissolved/4);
+    var teaTop='rgba('+Math.round(206-60*dk)+','+Math.round(140-56*dk)+','+Math.round(70-34*dk)+',0.92)';
+    var teaBot='rgba('+Math.round(150-54*dk)+','+Math.round(88-40*dk)+','+Math.round(34-14*dk)+',0.96)';
+
+    /* tea (lower 78%) */
+    var teaH=gh*0.78;
+    var tg=S.createLinearGradient(0,glassBot-teaH,0,glassBot);
+    tg.addColorStop(0,teaTop);tg.addColorStop(1,teaBot);
+    S.fillStyle=tg;
+    S.beginPath();
+    S.moveTo(gx-gw*0.5, glassBot-teaH);
+    S.lineTo(gx+gw*0.5, glassBot-teaH);
+    S.lineTo(gx+gw*0.42, glassBot);
+    S.lineTo(gx-gw*0.42, glassBot);
+    S.closePath();S.fill();
+    /* tea surface */
+    var surf=0.5+Math.sin(t*2.2)*0.5;
+    S.fillStyle='rgba(255,226,170,'+(0.20+0.10*surf).toFixed(2)+')';
+    S.beginPath();S.ellipse(gx,glassBot-teaH,gw*0.5,H*0.012,0,0,6.284);S.fill();
+
+    /* undissolved sugar at the bottom */
+    var left=Math.max(0,spoons-dissolved);
+    for(var i=0;i<left;i++){
+      S.fillStyle='rgba(255,252,240,.85)';
+      S.beginPath();
+      S.arc(gx-gw*0.16+i*gw*0.14, glassBot-H*0.014, Math.max(2.2,H*0.005), 0, 6.284);
+      S.fill();
+    }
+
+    /* glass walls + shine */
+    S.strokeStyle='rgba(228,244,250,.55)';S.lineWidth=2;
+    S.beginPath();
+    S.moveTo(gx-gw*0.5,glassTop);
+    S.lineTo(gx-gw*0.42,glassBot);
+    S.moveTo(gx+gw*0.5,glassTop);
+    S.lineTo(gx+gw*0.42,glassBot);
+    S.stroke();
+    S.strokeStyle='rgba(228,244,250,.35)';S.lineWidth=1.4;
+    S.beginPath();S.ellipse(gx,glassTop,gw*0.5,H*0.012,0,0,6.284);S.stroke();
+    var shine=S.createLinearGradient(gx-gw*0.5,0,gx+gw*0.5,0);
+    shine.addColorStop(0,'rgba(255,255,255,0)');
+    shine.addColorStop(0.22,'rgba(255,255,255,.30)');
+    shine.addColorStop(0.34,'rgba(255,255,255,0)');
+    shine.addColorStop(1,'rgba(255,255,255,0)');
+    S.fillStyle=shine;
+    S.fillRect(gx-gw*0.5,glassTop,gw,gh);
+
+    /* steam */
+    steam.forEach(function(s){
+      s.p+=s.sp*0.006;
+      if(s.p>1)s.p=0;
+      var sy=glassTop - s.p*H*0.22;
+      var sx=gx + Math.sin(t*1.4+s.ph)*gw*0.34*(0.4+s.p);
+      var a=s.o*(1-s.p)*(0.6+0.4*Math.sin(t*2+s.ph));
+      S.beginPath();
+      S.fillStyle='rgba(255,250,240,'+Math.max(0,a).toFixed(3)+')';
+      S.arc(sx,sy,Math.max(1.5,3.4*(1-s.p*0.5)),0,6.284);
+      S.fill();
+    });
+
+    /* spoon */
+    var spx=gx + (spoon.x-0.5)*gw*1.6;
+    var spy=gy + spoon.y*gh;
+    S.strokeStyle='rgba(20,14,8,.35)';S.lineWidth=5;
+    S.beginPath();S.moveTo(spx+2,spy+2);S.lineTo(spx+gw*0.55+2,gy-gh*0.55+2);S.stroke();
+    var mg=S.createLinearGradient(spx,spy,spx+gw*0.6,gy-gh*0.6);
+    mg.addColorStop(0,'#dfe6ec');mg.addColorStop(0.5,'#a9b4be');mg.addColorStop(1,'#6f7a85');
+    S.strokeStyle=mg;S.lineWidth=4;
+    S.beginPath();S.moveTo(spx,spy);S.lineTo(spx+gw*0.55,gy-gh*0.55);S.stroke();
+    S.fillStyle='#e8eef4';
+    S.beginPath();S.ellipse(spx,spy,Math.max(3.2,gw*0.11),Math.max(2.2,gw*0.075),-0.5,0,6.284);S.fill();
+    S.strokeStyle='rgba(90,100,110,.6)';S.lineWidth=1;
+    S.beginPath();S.ellipse(spx,spy,Math.max(3.2,gw*0.11),Math.max(2.2,gw*0.075),-0.5,0,6.284);S.stroke();
+
+    /* sugar bowl on the right */
+    var bx=W*0.80, by=H*0.68;
+    S.fillStyle='rgba(20,12,6,.35)';
+    S.beginPath();S.ellipse(bx,by+H*0.028,W*0.05,H*0.012,0,0,6.284);S.fill();
+    var bg=S.createLinearGradient(bx-W*0.05,0,bx+W*0.05,0);
+    bg.addColorStop(0,'#b9c3cc');bg.addColorStop(0.4,'#eef4f8');bg.addColorStop(1,'#8e98a2');
+    S.fillStyle=bg;
+    S.beginPath();S.ellipse(bx,by,W*0.05,H*0.02,0,0,6.284);S.fill();
+    S.beginPath();
+    S.moveTo(bx-W*0.05,by);S.quadraticCurveTo(bx-W*0.045,by+H*0.03,bx,by+H*0.03);
+    S.quadraticCurveTo(bx+W*0.045,by+H*0.03,bx+W*0.05,by);
+    S.closePath();S.fill();
+    S.fillStyle='rgba(255,255,255,.9)';
+    S.beginPath();S.ellipse(bx,by,W*0.042,H*0.014,0,0,6.284);S.fill();
+    /* sugar cubes in the bowl */
+    for(var q=0;q<4;q++){
+      S.fillStyle='rgba(255,255,255,.95)';
+      S.fillRect(bx-W*0.02+q*W*0.011, by-H*0.004-((q%2)*3), 6, 5);
+    }
+
+    /* dust motes in the lamp light */
+    motes.forEach(function(m,k){
+      m.y-=m.v; m.x+=Math.sin(t*0.5+k)*0.0005;
+      if(m.y<-0.02){m.y=1;m.x=Math.random();}
+      S.beginPath();S.fillStyle='rgba(255,236,190,'+m.a.toFixed(3)+')';
+      S.arc(m.x*W,m.y*H,1.1,0,6.284);S.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  /* ---------- interaction ---------- */
+  function inGlass(px,py){
+    var G=geo();
+    return px>G.gx-G.gw*0.85 && px<G.gx+G.gw*0.85 && py>G.gy-G.gh*0.35 && py<G.gy+G.gh*1.05;
+  }
+  function toLocal(ev){
+    var r=cv.getBoundingClientRect();
+    return {x:(ev.clientX-r.left),y:(ev.clientY-r.top),w:r.width,h:r.height};
+  }
+
+  function stirOnce(n){
+    var before=stirs;
+    stirs+= (n||1);
+    addLog('لفة '+(stirs));
+    if(spoons>dissolved && stirs%3===0){
+      dissolved++;
+      addLog('داب '+(dissolved)+' من '+spoons);
+      toast('السكر داب ('+dissolved+' من '+spoons+')');
+    }
+    updateCounts();
+    stirSound();
+    return stirs-before;
+  }
+
+  function updateCounts(){
+    $('hudSpoons').textContent='معالق في الكوباية: '+spoons;
+    $('hudDissolved').textContent='داب: '+dissolved;
+    $('hudStirs').textContent='لفات: '+stirs;
+    $('logCount').textContent='سطور السجل: '+log.length;
+    $('btnDrink').disabled = spoons===0 && dissolved===0;
+  }
+
+  function renderLog(){
+    var ul=$('logList'); ul.innerHTML='';
+    if(!log.length){
+      var li=document.createElement('li');li.className='muted';li.textContent='لسه ما حطيتش سكر.';ul.appendChild(li);
+    }else{
+      log.slice().reverse().forEach(function(e){
+        var li=document.createElement('li');
+        var a=document.createElement('span');a.className='t';a.textContent=e.at;
+        var b=document.createElement('span');b.textContent=e.txt;
+        li.appendChild(a);li.appendChild(b);ul.appendChild(li);
+      });
+    }
+    updateCounts();
+  }
+
+  function addSpoon(){
+    if(spoons>=6){toast('الكوباية مليانة سكر');return;}
+    spoons++;
+    addLog('معلقة '+(spoons));
+    toast('معلقة '+(spoons));
+    updateCounts();
+    sugarSound();
+  }
+
+  function drink(){
+    if(spoons===0&&dissolved===0){toast('الكوباية فاضية');return;}
+    addLog('شربت الكوباية ('+dissolved+' من '+spoons+' داب)');
+    spoons=0;dissolved=0;stirs=0;pathLen=0;
+    updateCounts();
+    toast('الكوباية رجعت فاضية');
+    sipSound();
+  }
+
+  cv.addEventListener('pointerdown',function(ev){
+    var p=toLocal(ev);
+    if(!inGlass(p.x,p.y))return;
+    spoon.held=true; cv.classList.add('stirring');
+    spoon.ax=p.x; spoon.ay=p.y;
+    try{cv.setPointerCapture(ev.pointerId);}catch(e){}
+    ev.preventDefault();
+  });
+  cv.addEventListener('pointermove',function(ev){
+    var p=toLocal(ev);
+    if(!spoon.held)return;
+    var G=geo();
+    spoon.x=Math.max(0.05,Math.min(0.95,(p.x-G.gx)/G.gw/1.6+0.5));
+    spoon.y=Math.max(0.05,Math.min(0.95,(p.y-G.gy)/G.gh));
+    if(inGlass(p.x,p.y)){
+      var dx=p.x-spoon.ax, dy=p.y-spoon.ay;
+      pathLen+=Math.sqrt(dx*dx+dy*dy);
+      while(pathLen>=STIR_PX){ pathLen-=STIR_PX; stirOnce(1); }
+    }
+    spoon.ax=p.x; spoon.ay=p.y;
+    ev.preventDefault();
+  });
+  function release(){ if(!spoon.held)return; spoon.held=false; cv.classList.remove('stirring'); }
+  cv.addEventListener('pointerup',release);
+  cv.addEventListener('pointercancel',release);
+  cv.addEventListener('pointerleave',release);
+
+  /* ---------- sound ---------- */
+  function ensureAudio(){
+    if(AC)return true;
+    var C=window.AudioContext||window.webkitAudioContext; if(!C)return false;
+    AC=new C(); master=AC.createGain(); master.gain.value=0.45; master.connect(AC.destination); return true;
+  }
+  function tone(f1,f2,dur,type,vol){
+    if(!soundOn||!ensureAudio())return;
+    var now=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(f1,now);
+    o.frequency.exponentialRampToValueAtTime(f2,now+dur);
+    g.gain.setValueAtTime(0.0001,now);
+    g.gain.exponentialRampToValueAtTime(vol||0.05,now+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+    o.connect(g);g.connect(master);o.start(now);o.stop(now+dur+0.02);
+  }
+  function stirSound(){ tone(520,300,0.16,'sine',0.035); }
+  function sugarSound(){ tone(1400,900,0.08,'square',0.03); }
+  function sipSound(){ tone(240,120,0.3,'sine',0.05); }
+  function startHum(){
+    if(!soundOn||!ensureAudio()||hum)return;
+    hum=AC.createOscillator(); var g=AC.createGain();
+    hum.type='sine'; hum.frequency.value=62; g.gain.value=0;
+    g.gain.linearRampToValueAtTime(0.02,AC.currentTime+1.2);
+    hum.connect(g);g.connect(master);hum.start();
+  }
+  function stopHum(){ if(!hum)return; try{hum.stop();}catch(e){} hum=null; }
+
+  /* ---------- wiring ---------- */
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('section').forEach(function(s){s.classList.remove('on');});
+      b.classList.add('on');
+      var el=$(b.getAttribute('data-go')); if(el)el.classList.add('on');
+    });
+  });
+  $('btnSpoon').addEventListener('click',addSpoon);
+  $('btnStir').addEventListener('click',function(){ stirOnce(1); });
+  $('btnDrink').addEventListener('click',drink);
+  $('btnWipe').addEventListener('click',function(){ log=[]; renderLog(); toast('السجل اتمسح'); });
+  $('btnSound').addEventListener('click',function(){
+    soundOn=!soundOn;
+    if(soundOn){ensureAudio();startHum();this.textContent='اقفل الصوت';toast('الصوت شغّال');}
+    else{stopHum();this.textContent='شغّل الصوت';toast('الصوت وقف');}
+  });
+
+  renderLog(); resize();
+  window.addEventListener('resize',resize);
+  draw();
+
+  window.__kobaya={
+    state:function(){
+      var num=function(id){return +((($(id).textContent.match(/\d+/)||['0'])[0]));};
+      return {
+        spoons:spoons, hudSpoons:num('hudSpoons'),
+        dissolved:dissolved, hudDissolved:num('hudDissolved'),
+        stirs:stirs, hudStirs:num('hudStirs'),
+        logRows:$('logList').querySelectorAll('li').length,
+        logCount:num('logCount'),
+        logEntries:log.length,
+        spoonPos:[+spoon.x.toFixed(3),+spoon.y.toFixed(3)],
+        pathLen:+pathLen.toFixed(1)
+      };
+    },
+    addSpoon:addSpoon, stir:stirOnce
+  };
+})();
+
+</script>
+</body>
+</html>
